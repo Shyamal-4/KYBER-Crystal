@@ -4,7 +4,9 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-An educational, zero-dependency pure-Python implementation of **CRYSTALS-Kyber-512** (v3.02), the lattice-based Key Encapsulation Mechanism (KEM) standardized by NIST as **ML-KEM** (**FIPS 203**).
+An educational, zero-dependency pure-Python implementation of **CRYSTALS-Kyber-512** (round 3, v3.02), the lattice-based Key Encapsulation Mechanism (KEM) that NIST developed into **ML-KEM** (**FIPS 203**).
+
+> **Not FIPS 203 compatible:** this is not an ML-KEM implementation and does not interoperate with one.
 
 > **Educational Use Only:** Do **not** use this code to protect production or sensitive data. Pure-Python implementations are not hardened against timing or side-channel attacks. For production use, rely on a vetted cryptographic library.
 
@@ -27,7 +29,7 @@ Kyber is a post-quantum Key Encapsulation Mechanism based on the **Module Learni
 | Ciphertext | `768` bytes | Compressed `u` and `v` |
 | Shared key | `32` bytes | Derived symmetric key |
 
-> **Spec note:** This code follows the round-3 **CRYSTALS-Kyber v3.02** spec (matching its original `Algorithm 1`–`9` structure). Compared to finalized **FIPS 203 (ML-KEM-512)**, v3.02 pre-hashes `m` in encapsulation and derives the shared key via `KDF(K_bar || H(c))` (or `KDF(z || H(c))` on implicit rejection) rather than FIPS 203's direct `K` / `J(z || c)`.
+> **Spec note:** This code follows the round-3 **CRYSTALS-Kyber v3.02** spec (matching its original `Algorithm 1`–`9` structure). Compared to finalized **FIPS 203 (ML-KEM-512)**, v3.02 pre-hashes `m` in encapsulation and derives the shared key via `KDF(K_bar || H(c))` (or `KDF(z || H(c))` on implicit rejection) rather than FIPS 203's direct `K` / `J(z || c)`. FIPS 203 also adds `k` to the key-generation hash and requires input checks on keys, which this code does not perform.
 
 ## What's Included
 

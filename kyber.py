@@ -1,7 +1,7 @@
 """Educational pure-Python implementation of CRYSTALS-Kyber-512 (v3.02).
 
-This module implements Kyber-512 (the pre-FIPS-203 round-3 specification that
-was standardized as ML-KEM-512). It is intended strictly for learning and
+This module implements Kyber-512 (the round-3 specification that preceded
+ML-KEM-512; it is not FIPS 203 compatible). It is intended strictly for learning and
 experimentation and MUST NOT be used to protect production data because pure
 Python is not hardened against timing or side-channel attacks.
 """
