@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "arch", "type": "promptString", "description": "GPU compute capability without the dot (T4=75, A100=80, RTX 30xx=86, RTX 40xx/L4=89, H100=90)", "default": "86" }
+  ],
+  "tasks": [
+    { "label": "CPU: build + test (no GPU needed)", "type": "shell", "command": "make lib-cpu && make test-cpu-all && make test-python", "group": "test", "problemMatcher": [] },
+    { "label": "CPU: run Python demo", "type": "shell", "command": "make lib-cpu && python3 examples/python_demo.py", "problemMatcher": [] },
+    { "label": "CPU: run the CUDA kernels on the CPU emulator", "type": "shell", "command": "make test-cuda-emu", "problemMatcher": [] },
+    { "label": "GPU: build + test (NVIDIA GPU + CUDA toolkit)", "type": "shell", "command": "make lib cuda CUDA_ARCHS=${input:arch} && make test-cuda CUDA_ARCHS=${input:arch} && make test-python", "group": "test", "problemMatcher": [] },
+    { "label": "Benchmark: Python vs C++ vs CUDA", "type": "shell", "command": "python3 benchmarks/compare.py", "problemMatcher": [] }
+  ]
+}

@@ -73,6 +73,52 @@ python3 benchmarks/compare.py           # Python vs C++ vs CUDA on this machine
 
 No local GPU? Open `notebooks/colab_quickstart.ipynb` in Google Colab (free T4).
 
+## Run it in VS Code
+
+Open the **`cuda/`** folder (File → Open Folder) so that `Makefile` is at the top. VS Code will offer the recommended extensions
+(Python, C/C++, Makefile Tools). Run any task with **Terminal → Run Task…**; the commands behind them are listed below if you prefer the terminal
+(**Terminal → New Terminal**). The project is developed on Linux; on Windows use **WSL 2** (below), which VS Code supports directly.
+
+### A. No NVIDIA GPU (laptop with Intel/AMD/"built-in" graphics, Apple silicon, or a PC without a graphics card)
+
+CUDA only runs on **NVIDIA** GPUs; an integrated Intel/AMD GPU cannot run it. You can still run everything that matters, on the CPU:
+
+1. Install the tools. **Linux/WSL:** `sudo apt install build-essential python3`. **macOS:** `xcode-select --install` (CPU path only; not tested on macOS).
+2. In the VS Code terminal:
+   ```bash
+   make lib-cpu                    # builds build/libmlkem_cpu.so
+   make test-cpu-all               # NIST test vectors, ML-KEM-512/768/1024
+   make test-python                # Python binding tests
+   python3 examples/python_demo.py # key exchange with the CPU backend
+   make test-cuda-emu              # runs the real CUDA kernel code on CPU threads (slow but needs no GPU)
+   python3 benchmarks/compare.py   # Python vs C++ (the GPU rows are skipped automatically)
+   ```
+   Or use the task **"CPU: build + test (no GPU needed)"**.
+3. In your own Python code `MLKEM(backend="auto")` falls back to the CPU by itself when no GPU is found.
+
+For GPU numbers without owning a GPU, use the free Google Colab notebook `notebooks/colab_quickstart.ipynb`.
+
+### B. With an NVIDIA GPU
+
+1. **Linux:** install the NVIDIA driver and the CUDA toolkit (`nvcc --version` and `nvidia-smi` must both work).
+   **Windows:** install the current NVIDIA Windows driver, then use **WSL 2**: in PowerShell run `wsl --install -d Ubuntu`, install the VS Code
+   **WSL** extension, click the green corner button → *Connect to WSL*, open this folder there, and install the **CUDA toolkit for WSL-Ubuntu**
+   inside Ubuntu (do not install a Linux driver inside WSL). Native Windows builds (Visual Studio Build Tools + `nvcc`) are not set up or tested.
+2. Find your card's compute capability: `nvidia-smi --query-gpu=name,compute_cap --format=csv` (8.6 means `86`).
+3. Build and test:
+   ```bash
+   make lib cuda CUDA_ARCHS="86"   # use your number
+   make test-cuda CUDA_ARCHS="86"  # GPU vs NIST vectors; run this first
+   make test-python
+   ./build/demo
+   python3 benchmarks/compare.py   # Python vs C++ vs CUDA on your machine
+   ```
+   Or use the task **"GPU: build + test"**, which asks for the number.
+4. In Python, `MLKEM(backend="gpu")` (or `"auto"`) now uses the GPU; `kem.ntt_mode` tells you whether the Tensor-Core or CUDA-core NTT was chosen.
+
+Typical problems: `nvcc: command not found` (toolkit not installed or not on `PATH`); `CUDA runtime error` (no usable NVIDIA GPU or driver in this
+environment, so `backend="auto"` quietly uses the CPU); `libmlkem_gpu.so not found` (run `make lib-gpu`).
+
 ### Python
 
 ```python
