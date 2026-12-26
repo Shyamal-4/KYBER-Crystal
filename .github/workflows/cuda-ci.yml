@@ -27,6 +27,7 @@ jobs:
     container: nvidia/cuda:12.4.1-devel-ubuntu22.04
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git make g++ python3
+        working-directory: /
       - uses: actions/checkout@v4
       - run: make check-cuda CUDA_ARCHS="75 80 86 89"
         working-directory: cuda
