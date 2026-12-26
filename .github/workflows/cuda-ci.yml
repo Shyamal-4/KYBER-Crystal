@@ -1,0 +1,35 @@
+name: cuda-ci
+on:
+  push:
+    branches: [main, cuda]
+    paths: ["cuda/**", ".github/workflows/cuda-ci.yml"]
+  pull_request:
+    paths: ["cuda/**", ".github/workflows/cuda-ci.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: cuda
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: make test-cpu-all
+      - run: make test-asan
+      - run: make test-cuda-emu
+      - run: MLKEM_TEST_GPU_EMU=1 make lib-gpu-emu test-python
+  cuda-compile:
+    # Hosted runners have no GPU: this only proves the CUDA sources compile and pass ptxas.
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:12.4.1-devel-ubuntu22.04
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git make g++ python3
+        working-directory: /
+      - uses: actions/checkout@v4
+      - run: make check-cuda CUDA_ARCHS="75 80 86 89"
+        working-directory: cuda
+      - run: make lib-gpu CUDA_ARCHS="75 80 86 89"
+        working-directory: cuda

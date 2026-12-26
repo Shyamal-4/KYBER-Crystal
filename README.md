@@ -74,6 +74,14 @@ PKE Success: decrypted matches original
 python -m unittest discover -s tests -v
 ```
 
+
+## GPU / CUDA version (branch `cuda`)
+
+The [`cuda/`](cuda/) folder holds `mlkem-cuda`: a batched **FIPS 203 ML-KEM** implementation in CUDA (with the report's INT8 Tensor-Core NTT),
+a multi-threaded C++ CPU backend and a Python package. It is a separate, standards-compliant code base, not a port of `kyber.py`.
+Verified on a Tesla T4 (NIST ACVP vectors); about 400k KeyGen/Encaps/Decaps per second there versus a few hundred for pure Python.
+See [`cuda/README.md`](cuda/README.md) for results, the honest caveats and a Colab notebook.
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).

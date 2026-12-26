@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlkem-cuda"
+version = "1.0.0"
+description = "Batched ML-KEM (FIPS 203 / Kyber) on NVIDIA GPUs (incl. Tensor-Core NTT) with a CPU fallback and a Python API"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["ML-KEM", "Kyber", "post-quantum", "CUDA", "FIPS 203", "lattice"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+  "Topic :: Security :: Cryptography",
+  "License :: OSI Approved :: MIT License",
+]
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["mlkem_cuda"]
+
+# The shared libraries are NOT built by pip. Run `make lib-cpu` (and `make lib-gpu` with CUDA) and either
+# keep them in ./build, set MLKEM_LIB_DIR, or copy them into the installed mlkem_cuda/ directory.
