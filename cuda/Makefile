@@ -22,6 +22,8 @@ help:
 	@echo "  make test-cuda       run GPU tests (compares GPU output with CPU reference)"
 	@echo "  make bench           throughput benchmark, ALU vs Tensor-Core NTT"
 	@echo "  make lib-gpu         build/libmlkem_gpu.so  (Python: backend='gpu')"
+	@echo "  make timing-gpu      dudect-style timing test of GPU decapsulation (valid/tampered/warp-mixed)"
+	@echo "  make check-sass      static check of the compiled GPU code for data-dependent branches in secret code"
 	@echo "  make check-cuda      compile only (no GPU needed) -- syntax/ptxas check"
 
 $(B):
@@ -60,10 +62,31 @@ $(B)/kyber_kernels.o: src/kyber_kernels.cu include/*.h | $(B)
 
 $(B)/test_cuda: tests/test_cuda.cu $(CUDA_OBJS) include/*.h
 	$(NVCC) $(NVFLAGS) $< $(CUDA_OBJS) -o $@
+$(B)/timing_gpu: tests/timing_gpu.cu $(CUDA_OBJS) include/*.h
+	$(NVCC) $(NVFLAGS) $< $(CUDA_OBJS) -o $@
 $(B)/demo: examples/demo.cu $(CUDA_OBJS)
 	$(NVCC) $(NVFLAGS) $< $(CUDA_OBJS) -o $@
 $(B)/bench: examples/bench.cu $(CUDA_OBJS)
 	$(NVCC) $(NVFLAGS) $< $(CUDA_OBJS) -o $@
+
+timing-gpu: $(B)/timing_gpu
+	./$(B)/timing_gpu 4000 256
+
+# Static check of the compiled GPU code: conditional branches that depend on loaded data inside secret-handling functions.
+SASS_ARCH ?= $(firstword $(CUDA_ARCHS))
+check-sass: | $(B)
+	$(NVCC) -std=c++17 -O3 -lineinfo -Iinclude -arch=sm_$(SASS_ARCH) -cubin src/kyber_kernels.cu -o $(B)/kyber_kernels.cubin
+	nvdisasm -g -c $(B)/kyber_kernels.cubin > $(B)/kyber_kernels.dis
+	python3 tools/check_sass.py $(B)/kyber_kernels.dis
+
+test-sass-checker:
+	python3 tools/test_check_sass.py $(firstword $(CUDA_ARCHS))
+
+# Same timing program on the CPU emulation of CUDA: only proves the program runs (emulated timing is meaningless).
+timing-gpu-emu: src/kyber_kernels.cu tests/timing_gpu.cu include/*.h tests/emu/cuda_runtime.h | $(B)
+	$(CXX) -std=c++17 -O2 -pthread -Wno-unused-function -DKY_CUDA_EMU -Itests/emu -Iinclude -x c++ \
+	  src/kyber_kernels.cu tests/timing_gpu.cu -o $(B)/timing_gpu_emu
+	./$(B)/timing_gpu_emu 30 8
 
 cuda: $(B)/test_cuda $(B)/demo $(B)/bench
 test-cuda: $(B)/test_cuda
@@ -102,4 +125,4 @@ test-python: lib-cpu
 
 clean:
 	rm -rf $(B)
-.PHONY: lib lib-cpu lib-gpu lib-gpu-emu test-python help test-cuda-emu test-cpu test-cpu-all test-asan timing cuda test-cuda bench check-cuda clean
+.PHONY: test-sass-checker timing-gpu check-sass timing-gpu-emu lib lib-cpu lib-gpu lib-gpu-emu test-python help test-cuda-emu test-cpu test-cpu-all test-asan timing cuda test-cuda bench check-cuda clean

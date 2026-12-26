@@ -53,8 +53,10 @@ How to read this honestly:
 | Mutation checks (broken implicit rejection, corrupted twiddle, missing `__syncwarp`, wrong launch geometry) are detected | ✅ |
 | `ptxas`: no register spills (sm_80) | ✅ (`make check-cuda`) |
 | Timing smoke test (CPU build, dudect-style) | ✅ \|t\| < 1, coarse sensitivity (see `SECURITY.md`) |
-| Constant-time on GPU hardware | ❌ not verified |
-| Independent security audit / FIPS validation | ❌ none |
+| Compiled GPU code has no branch on loaded data inside secret-handling functions (static SASS taint check, mutation-validated) | ✅ sm_75/80/86 (`make check-sass`); also in CI |
+| GPU timing test (valid vs tampered, fixed vs random, warp-mixed) | ⚠️ program written and run only on the CPU emulator — run `make timing-gpu` on Colab |
+| Constant-time on GPU hardware | ❌ not proven (the two rows above are evidence, not proof) |
+| Independent security audit / FIPS validation | ❌ none; cannot be obtained by code alone, see `SECURITY.md` |
 
 ## Install & quick start
 

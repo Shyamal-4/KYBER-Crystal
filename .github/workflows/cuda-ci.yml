@@ -33,3 +33,9 @@ jobs:
         working-directory: cuda
       - run: make lib-gpu CUDA_ARCHS="75 80 86 89"
         working-directory: cuda
+      - name: static check of the compiled GPU code (branches on loaded data in secret-handling functions)
+        run: for a in 75 80 86 89; do make check-sass SASS_ARCH=$a || exit 1; done
+        working-directory: cuda
+      - name: the checker must catch deliberately planted timing leaks
+        run: python3 tools/test_check_sass.py 80
+        working-directory: cuda
