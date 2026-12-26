@@ -73,6 +73,38 @@ python3 benchmarks/compare.py           # Python vs C++ vs CUDA on this machine
 
 No local GPU? Open `notebooks/colab_quickstart.ipynb` in Google Colab (free T4).
 
+### Python
+
+```python
+from mlkem_cuda import MLKEM
+
+with MLKEM(backend="auto") as kem:          # "gpu", "cpu" or "auto"; ntt="tensor"|"cuda"|"auto"
+    eks, dks = kem.keygen(1000)             # 1000 independent key pairs
+    cts, ss_sender = kem.encaps(eks)        # ciphertext + shared secret for each key
+    ss_receiver = kem.decaps(dks, cts)
+    assert ss_sender == ss_receiver
+```
+
+Invalid public keys raise `InvalidKeyError`; tampered ciphertexts do **not** raise (FIPS 203 implicit rejection returns a pseudo-random key).
+Python `bytes` cannot be wiped from memory, so secret keys you hold in Python live until garbage-collected; see `SECURITY.md`.
+The shared libraries are found in `./build`, next to the package, or via `MLKEM_LIB_DIR`.
+
+### C++
+
+```cpp
+#include "kyber_cuda.h"
+using namespace kyber_cuda;
+
+Context* ctx = create(/*max_batch=*/4096, NttMode::TensorCores);   // wipes+frees on destroy()
+std::vector<uint8_t> ek(n*EK_BYTES), dk(n*DK_BYTES), ct(n*CT_BYTES), ss(n*SS_BYTES), ss2(n*SS_BYTES);
+keygen(ctx, n, ek.data(), dk.data());                                 // randomness: OS CSPRNG
+encaps(ctx, n, ek.data(), EK_BYTES, ct.data(), ss.data());            // stride 0 = one key for all
+decaps(ctx, n, dk.data(), DK_BYTES, ct.data(), ss2.data());           // ss2 == ss
+destroy(ctx);
+```
+
+A flat C interface for other languages is in `include/mlkem_capi.h`.
+
 ## Run it in VS Code
 
 Open the **`cuda/`** folder (File → Open Folder) so that `Makefile` is at the top. VS Code will offer the recommended extensions
@@ -118,38 +150,6 @@ For GPU numbers without owning a GPU, use the free Google Colab notebook `notebo
 
 Typical problems: `nvcc: command not found` (toolkit not installed or not on `PATH`); `CUDA runtime error` (no usable NVIDIA GPU or driver in this
 environment, so `backend="auto"` quietly uses the CPU); `libmlkem_gpu.so not found` (run `make lib-gpu`).
-
-### Python
-
-```python
-from mlkem_cuda import MLKEM
-
-with MLKEM(backend="auto") as kem:          # "gpu", "cpu" or "auto"; ntt="tensor"|"cuda"|"auto"
-    eks, dks = kem.keygen(1000)             # 1000 independent key pairs
-    cts, ss_sender = kem.encaps(eks)        # ciphertext + shared secret for each key
-    ss_receiver = kem.decaps(dks, cts)
-    assert ss_sender == ss_receiver
-```
-
-Invalid public keys raise `InvalidKeyError`; tampered ciphertexts do **not** raise (FIPS 203 implicit rejection returns a pseudo-random key).
-Python `bytes` cannot be wiped from memory, so secret keys you hold in Python live until garbage-collected; see `SECURITY.md`.
-The shared libraries are found in `./build`, next to the package, or via `MLKEM_LIB_DIR`.
-
-### C++
-
-```cpp
-#include "kyber_cuda.h"
-using namespace kyber_cuda;
-
-Context* ctx = create(/*max_batch=*/4096, NttMode::TensorCores);   // wipes+frees on destroy()
-std::vector<uint8_t> ek(n*EK_BYTES), dk(n*DK_BYTES), ct(n*CT_BYTES), ss(n*SS_BYTES), ss2(n*SS_BYTES);
-keygen(ctx, n, ek.data(), dk.data());                                 // randomness: OS CSPRNG
-encaps(ctx, n, ek.data(), EK_BYTES, ct.data(), ss.data());            // stride 0 = one key for all
-decaps(ctx, n, dk.data(), DK_BYTES, ct.data(), ss2.data());           // ss2 == ss
-destroy(ctx);
-```
-
-A flat C interface for other languages is in `include/mlkem_capi.h`.
 
 ## Layout
 
