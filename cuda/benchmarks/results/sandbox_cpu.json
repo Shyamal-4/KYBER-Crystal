@@ -1,0 +1,23 @@
+{
+  "env": "CPU: Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores) | GPU: none detected | ML-KEM-768 | Python 3.13.18",
+  "rows": [
+    {
+      "impl": "Python (kyber.py, 1 core)",
+      "keygen": 161.62209167763407,
+      "encaps": 117.67234418763378,
+      "decaps": 83.12411893109594
+    },
+    {
+      "impl": "C++ CPU, 1 thread",
+      "keygen": 9544.962917581535,
+      "encaps": 13718.29224564789,
+      "decaps": 10657.381611662127
+    },
+    {
+      "impl": "C++ CPU, 2 threads",
+      "keygen": 9642.881650614896,
+      "encaps": 21192.669900858273,
+      "decaps": 18240.457983129065
+    }
+  ]
+}

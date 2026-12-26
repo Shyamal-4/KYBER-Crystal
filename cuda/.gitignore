@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.ipynb_checkpoints/
+*.so
+*.dylib
+*.dll
+*.o
